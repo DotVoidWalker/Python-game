@@ -1,0 +1,8 @@
+self.clock = pg.time.Clock()
+pg.time.Clock() creates a Clock object.
+A Clock is used to track and control time inside your game loop.
+If you don’t limit it, the loop can run as fast as your CPU allows (hundreds or thousands of FPS), which:
+Wastes CPU/GPU
+self.delta_time = self.clock.tick(FPS)
+
+Delta time : we use this so the players speed is not dependent on frame rate it is independent

@@ -116,10 +116,10 @@ class Player:
         self.mouse_control()
         self.recover_health()
 
-    @property
+    @property  #co-ordinates of player
     def pos(self):
         return self.x, self.y
 
-    @property
+    @property       #which title of the map we are in
     def map_pos(self):
         return int(self.x), int(self.y)

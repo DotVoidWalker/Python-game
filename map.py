@@ -43,6 +43,8 @@ class Map:
         self.get_map()
 
     def get_map(self):
+        # j = row index(y coordinate).
+        # row = the actual list for that row
         for j, row in enumerate(self.mini_map):
             for i, value in enumerate(row):
                 if value:

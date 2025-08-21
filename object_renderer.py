@@ -1,7 +1,7 @@
 import pygame as pg
 from settings import *
 
-
+#Rendeer all object
 class ObjectRenderer:
     def __init__(self, game):
         self.game = game

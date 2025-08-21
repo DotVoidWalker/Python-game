@@ -22,7 +22,7 @@ class Game:
         pg.init()
         pg.mouse.set_visible(True)
         self.WIDTH, self.HEIGHT = RES
-        self.screen = pg.display.set_mode(RES)
+        self.screen = pg.display.set_mode(RES)   #Set screen resolution
         pg.display.set_caption("DOOM Style Game")
         pg.event.set_grab(False)
         self.clock = pg.time.Clock()
@@ -190,13 +190,11 @@ class Game:
             [(px, py), (int(lx), int(ly)), (int(rx), int(ry))]
         )
 
-        # --- Draw walls as thin neon outlines (relative to player) ---
-        # world_map is a dict with (mx, my) integer tile positions
+        # --- Draw walls ---
         for (mx, my) in self.map.world_map:
             wx = mx * TILE_TO_MINI - self.player.x * TILE_TO_MINI + MAP_RADIUS
             wy = my * TILE_TO_MINI - self.player.y * TILE_TO_MINI + MAP_RADIUS
 
-            # cull tiles whose center is outside the radar circle (keeps the map circular)
             cx = wx + TILE_TO_MINI * 0.5
             cy = wy + TILE_TO_MINI * 0.5
             if (cx - MAP_RADIUS) ** 2 + (cy - MAP_RADIUS) ** 2 > (MAP_RADIUS - 2) ** 2:
@@ -205,32 +203,38 @@ class Game:
             pg.draw.rect(
                 radar, (0, 255, 0, 220),
                 pg.Rect(wx, wy, TILE_TO_MINI, TILE_TO_MINI),
-                1  # outline only
+                1
             )
 
-        # --- Player marker (small dot + facing tick) ---
+        # --- Enemy markers (red dots) ---
+        for npc in self.object_handler.npc_list:
+            if npc.alive:
+                ex = npc.x * TILE_TO_MINI - self.player.x * TILE_TO_MINI + MAP_RADIUS
+                ey = npc.y * TILE_TO_MINI - self.player.y * TILE_TO_MINI + MAP_RADIUS
+
+                # Only draw if inside radar circle
+                if (ex - MAP_RADIUS) ** 2 + (ey - MAP_RADIUS) ** 2 <= (MAP_RADIUS - 2) ** 2:
+                    pg.draw.circle(radar, (255, 0, 0), (int(ex), int(ey)), 4)
+
+        # --- Player marker ---
         pg.draw.circle(radar, (255, 255, 0), (px, py), 4)  # yellow dot
         head_len = 10
         hx = px + head_len * math.cos(player_angle)
         hy = py + head_len * math.sin(player_angle)
         pg.draw.line(radar, (255, 255, 0), (px, py), (int(hx), int(hy)), 2)
 
-        # --- HUD inside radar: Score and Health bar ---
-        # Score (top-left inside circle)
+        # --- HUD inside radar ---
         score_text = self.font.render(f"Score: {self.player.score}", True, (255, 255, 0))
         radar.blit(score_text, (10, 8))
 
-        # Health bar (bottom inside circle)
         hp = max(0, min(self.player.health, PLAYER_MAX_HEALTH))
         pct = hp / float(PLAYER_MAX_HEALTH)
 
-        # bar geometry
         bar_w = DIAM - 40
         bar_h = 14
         bar_x = (DIAM - bar_w) // 2
         bar_y = DIAM - bar_h - 12
 
-        # bar color by health % (green -> yellow -> red)
         if pct > 0.6:
             bar_color = (0, 220, 0)
         elif pct > 0.3:
@@ -238,14 +242,12 @@ class Game:
         else:
             bar_color = (255, 40, 40)
 
-        # background and fill
         pg.draw.rect(radar, (50, 50, 50, 220), (bar_x, bar_y, bar_w, bar_h), border_radius=6)
         pg.draw.rect(radar, bar_color, (bar_x, bar_y, int(bar_w * pct), bar_h), border_radius=6)
-        # HP number on top of the bar
         hp_text = self.font.render(f"HP: {hp}", True, (255, 255, 255))
         radar.blit(hp_text, (bar_x + 6, bar_y - 22))
 
-        # --- Blit radar in bottom-right corner of the screen ---
+        # --- Blit radar in bottom-right corner ---
         dest_x = self.WIDTH - DIAM - 20
         dest_y = self.HEIGHT - DIAM - 20
         self.screen.blit(radar, (dest_x, dest_y))
@@ -270,7 +272,7 @@ class Game:
     def check_events(self):
         self.global_trigger = False
         for event in pg.event.get():
-            if event.type == pg.QUIT or (event.type == pg.KEYDOWN and event.key == pg.K_ESCAPE):
+            if event.type == pg.QUIT :
                 pg.quit()
                 sys.exit()
             elif event.type == self.global_event:
@@ -308,6 +310,8 @@ class Game:
             elif self.state == STATE_RULES:
                 self.state = self.rules_screen()
             elif self.state == STATE_GAME:
+                # 🔑 reset the world before starting the game again
+                self.new_game()
                 self.state = self.play_game()  # <-- capture returned state
 
 

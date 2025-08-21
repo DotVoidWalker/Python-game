@@ -1,11 +1,13 @@
 import math
 
 # game settings
-RES = WIDTH, HEIGHT = 1600, 900
-# RES = WIDTH, HEIGHT = 1920, 1080
+RES = WIDTH, HEIGHT = 1590, 800  #screen resolution
+
+#for 3d projection
 HALF_WIDTH = WIDTH // 2
 HALF_HEIGHT = HEIGHT // 2
-FPS = 0
+
+FPS = 60  #Frame Rate
 
 PLAYER_POS = 1.5, 5  # mini_map
 PLAYER_ANGLE = 0
@@ -28,9 +30,12 @@ HALF_FOV = FOV / 2
 NUM_RAYS = WIDTH // 2
 HALF_NUM_RAYS = NUM_RAYS // 2
 DELTA_ANGLE = FOV / NUM_RAYS
-MAX_DEPTH = 20
+MAX_DEPTH = 30
 
+#3D projection formula
 SCREEN_DIST = HALF_WIDTH / math.tan(HALF_FOV)
+
+#For rect
 SCALE = WIDTH // NUM_RAYS
 
 TEXTURE_SIZE = 256
